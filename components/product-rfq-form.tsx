@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { RFQ_HONEYPOT_FIELD, RfqHoneypot, readRfqHoneypot, useRfqFormToken } from '@/components/rfq-spam-guard'
 
 export interface ProductRfqTranslations {
   rfqTitle: string
@@ -36,9 +37,11 @@ export function ProductRfqForm({
   const [quantity, setQuantity] = useState(Math.max(1, initialQuantity))
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
+  const formToken = useRfqFormToken()
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    const website = readRfqHoneypot(e.currentTarget)
     setStatus('sending')
     try {
       const res = await fetch('/api/rfq', {
@@ -52,6 +55,8 @@ export function ProductRfqForm({
           quantity,
           message,
           productUrl,
+          formToken,
+          [RFQ_HONEYPOT_FIELD]: website,
         }),
       })
       if (!res.ok) throw new Error('rfq failed')
@@ -68,6 +73,7 @@ export function ProductRfqForm({
       <p className="text-sm text-neutral-600 mb-4">{t.rfqSubtitle}</p>
 
       <form onSubmit={onSubmit} className="space-y-3">
+        <RfqHoneypot />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="block text-sm">
             <span className="font-medium text-neutral-700">{t.rfqName}</span>

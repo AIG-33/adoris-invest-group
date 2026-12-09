@@ -25,6 +25,7 @@ import {
 import { takePendingQuote } from '@/lib/quote-handoff';
 import { SHEET_ACCEPT, isImageFile, isSheetFile, sheetFileToText } from '@/lib/sheet-to-text';
 import { PdConsentCheckbox } from '@/components/viena-consent';
+import { RFQ_HONEYPOT_FIELD, RfqHoneypot, readRfqHoneypot, useRfqFormToken } from '@/components/rfq-spam-guard';
 
 interface ProcessedProduct {
   id: string;
@@ -886,14 +887,24 @@ function NotFoundQuoteRequest({
     quantity: parsed.find((item) => item.sku.toLowerCase() === sku.toLowerCase())?.quantity ?? 1,
   }));
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const formToken = useRfqFormToken();
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const website = readRfqHoneypot(e.currentTarget);
     setStatus('sending');
     try {
       const res = await fetch('/api/rfq', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, items: list, productUrl: '/bulk-order' }),
+        body: JSON.stringify({
+          name,
+          email,
+          items: list,
+          productUrl: '/bulk-order',
+          formToken,
+          [RFQ_HONEYPOT_FIELD]: website,
+        }),
       });
       if (!res.ok) throw new Error('rfq failed');
       setStatus('success');
@@ -915,6 +926,7 @@ function NotFoundQuoteRequest({
 
   return (
     <form onSubmit={onSubmit} className="mt-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+      <RfqHoneypot />
       <div className="text-sm font-semibold text-neutral-900">
         {(t.rfqTitle || 'Get a quote for {count} items not in our catalog').replace('{count}', String(list.length))}
       </div>

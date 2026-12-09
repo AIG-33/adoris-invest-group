@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer'
 import type { CompanyConfig } from '@/lib/company-types'
 import type { CartQuoteItem } from '@/lib/cart-quote'
 import { escapeHtml } from '@/lib/rfq/template'
+import type { SpamScore } from '@/lib/rfq-spam'
 
 // Create reusable transporter
 function createTransporter() {
@@ -955,6 +956,7 @@ interface RfqEmailOptions {
   message?: string
   productUrl?: string
   company?: CompanyConfig | null
+  spam?: SpamScore
 }
 
 /** Short product RFQ from the PDP — sent to the tenant company inbox. */
@@ -968,6 +970,7 @@ export async function sendProductRfqEmail({
   message,
   productUrl,
   company,
+  spam,
 }: RfqEmailOptions) {
   const transporter = createTransporter()
   const companyName = company?.name || process.env.EMAIL_FROM_NAME || ''
@@ -998,21 +1001,27 @@ ${message ? `Message:\n${message}\n` : ''}
       <!DOCTYPE html>
       <html><body style="font-family: Arial, sans-serif; color: #222;">
         <h2 style="margin:0 0 12px;">Product RFQ</h2>
-        <p><strong>Customer:</strong> ${customerName}<br/>
-           <strong>Email:</strong> <a href="mailto:${customerEmail}">${customerEmail}</a></p>
-        <p><strong>SKU:</strong> ${sku}<br/>
-           <strong>Product:</strong> ${productName}<br/>
+        <p><strong>Customer:</strong> ${escapeHtml(customerName)}<br/>
+           <strong>Email:</strong> <a href="mailto:${escapeHtml(customerEmail)}">${escapeHtml(customerEmail)}</a></p>
+        <p><strong>SKU:</strong> ${escapeHtml(sku)}<br/>
+           <strong>Product:</strong> ${escapeHtml(productName)}<br/>
            <strong>Quantity:</strong> ${quantity}</p>
-        ${productUrl ? `<p><a href="${productUrl}">Open product page</a></p>` : ''}
-        ${message ? `<p><strong>Message:</strong><br/>${message.replace(/\n/g, '<br/>')}</p>` : ''}
+        ${productUrl ? `<p><a href="${escapeHtml(productUrl)}">Open product page</a></p>` : ''}
+        ${message ? `<p><strong>Message:</strong><br/>${escapeHtml(message).replace(/\n/g, '<br/>')}</p>` : ''}
         <hr/>
-        <p style="color:#666;font-size:12px;">Sent via ${companyName} (${companyDomain}) RFQ form</p>
+        <p style="color:#666;font-size:12px;">Sent via ${escapeHtml(companyName)} (${escapeHtml(companyDomain)}) RFQ form</p>
       </body></html>
     `,
     headers: {
       'Message-ID': `<rfq-${sku.replace(/[^A-Za-z0-9._-]/g, '')}-${Date.now()}@${companyDomain}>`,
       'X-Mailer': 'Next.js Email System',
       ...siteFormHeaders(company, 'rfq'),
+      ...(spam
+        ? {
+            'X-Adoris-Spam-Score': String(spam.score),
+            'X-Adoris-Spam-Signals': spam.signals.join(', ') || 'none',
+          }
+        : {}),
     },
   })
 

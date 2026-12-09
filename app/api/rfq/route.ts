@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentCompany } from '@/lib/company'
 import { sendProductRfqEmail } from '@/lib/email'
 import { prisma } from '@/lib/db'
+import { HONEYPOT_FIELD, checkFormToken, scoreRfq } from '@/lib/rfq-spam'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,6 +42,13 @@ export async function POST(request: Request) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: 'Invalid email' }, { status: 400 })
     }
+
+    // Bots get the same response as a real submission, so they can't tell they were filtered.
+    const token = checkFormToken(body.formToken)
+    if (String(body[HONEYPOT_FIELD] || '').trim() || token.status === 'too-fast') {
+      return NextResponse.json({ success: true })
+    }
+    const spam = scoreRfq({ name, email, message, quantity, token })
 
     const headers = new Headers(request.headers)
     const companyContext = await getCurrentCompany(headers)
@@ -99,6 +107,7 @@ export async function POST(request: Request) {
           : `https://${company?.domain || 'localhost'}${productUrl.startsWith('/') ? '' : '/'}${productUrl}`
         : undefined,
       company,
+      spam,
     })
 
     return NextResponse.json({ success: true })
