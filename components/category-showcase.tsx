@@ -43,6 +43,8 @@ type Props = {
   categories: Category[]
   translations: CategoryTranslations
   language?: 'en' | 'ru'
+  /** Whole catalog; retired catch-all sections have no card but their products still count. */
+  totalProducts?: number
 }
 
 // Local micro-copy for things that aren't yet in the translation dict
@@ -130,11 +132,11 @@ const TONE_VARS: Record<Tone, { color: string; soft: string }> = {
   amber:  { color: 'var(--accent-amber)',  soft: 'var(--accent-amber-soft)' },
 }
 
-export function CategoryShowcase({ categories, translations, language = 'en' }: Props) {
+export function CategoryShowcase({ categories, translations, language = 'en', totalProducts: catalogTotal }: Props) {
   if (categories.length === 0) return null
 
   const lc = LOCAL_COPY[language] || LOCAL_COPY.en
-  const totalProducts = categories.reduce((sum, c) => sum + c._count.products, 0)
+  const totalProducts = catalogTotal ?? categories.reduce((sum, c) => sum + c._count.products, 0)
   const [feature, ...rest] = categories
 
   return (

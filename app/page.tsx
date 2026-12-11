@@ -44,8 +44,8 @@ export async function generateMetadata(): Promise<Metadata> {
     : `${companyName} — 1-Click Quote · Search by SKU · For Suppliers`
   const adoris = isAdoris(company)
   const baseDescription = language === 'ru'
-    ? `${companyName} — B2B-поставщик медицинского и лабораторного оборудования. Пришлите список в любом виде — текст, фото, скриншот или Excel — и получите КП в один клик. Поиск 75 000+ SKU по артикулу или названию и партнёрство с поставщиками с прямыми ценами от производителя.`
-    : `${companyName} — B2B medical & laboratory supply. Send your list in any form — text, photo, screenshot or Excel — and get a quote in one click. Search 75,000+ SKUs by catalog number or product name, or partner with us as a supplier with direct manufacturer pricing.`
+    ? `${companyName} — B2B-поставщик медицинского и лабораторного оборудования. Пришлите список в любом виде — текст, фото, скриншот или Excel — и получите КП в один клик. Поиск 50 000+ SKU по артикулу или названию и партнёрство с поставщиками с прямыми ценами от производителя.`
+    : `${companyName} — B2B medical & laboratory supply. Send your list in any form — text, photo, screenshot or Excel — and get a quote in one click. Search 50,000+ SKUs by catalog number or product name, or partner with us as a supplier with direct manufacturer pricing.`
 
   const description = adoris
     ? `${baseDescription} Supplier portal: register, see our open sourcing requests and quote online.`
@@ -258,6 +258,7 @@ export default async function HomePage() {
             categories={categories}
             translations={dict.homepage.categories}
             language={language}
+            totalProducts={totalProducts}
           />
         </section>
 

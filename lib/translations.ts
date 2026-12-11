@@ -692,7 +692,7 @@ const translations: Record<Language, Translations> = {
         pathway1: {
           step: '01',
           title: 'Search by SKU or name',
-          description: 'Type a catalog number or a product name — we match across 75,000+ SKUs from 400+ manufacturers instantly.',
+          description: 'Type a catalog number or a product name — we match across 50,000+ SKUs from 400+ manufacturers instantly.',
           cta: 'Start a search',
           microCopy: 'e.g. 07P3203, 10446232, Cobas Glucose',
         },
@@ -733,7 +733,7 @@ const translations: Record<Language, Translations> = {
         viewTerms: 'View Terms',
         stats: {
           medicalProducts: {
-            value: '75,000+',
+            value: '50,000+',
             label: 'Medical Products',
             description: 'Comprehensive catalog',
           },
@@ -1137,7 +1137,7 @@ const translations: Record<Language, Translations> = {
       heroBadge: 'Text · Photo · Screenshot · Excel · CSV',
       heroEyebrow: 'For procurement teams and resellers',
       heroHeadline: 'Send your list in any form — get a quote in one click',
-      heroTagline: 'Paste 5 or 500 catalog numbers, drop a photo, screenshot or Excel/CSV file. We match every item against 75,000+ SKUs and show prices instantly — anything not in the catalog we quote within one business day.',
+      heroTagline: 'Paste 5 or 500 catalog numbers, drop a photo, screenshot or Excel/CSV file. We match every item against 50,000+ SKUs and show prices instantly — anything not in the catalog we quote within one business day.',
       steps: {
         step1Title: 'Send your list in any form',
         step1Desc: 'Paste text, drop a screenshot or an Excel/CSV file, or photograph a paper list / invoice. Tabs, commas, spaces — anything works.',
@@ -1436,7 +1436,7 @@ const translations: Record<Language, Translations> = {
         pathway1: {
           step: '01',
           title: 'Найдите по артикулу или названию',
-          description: 'Введите каталожный номер или название — мы мгновенно найдём товар среди 75 000+ SKU от 400+ производителей.',
+          description: 'Введите каталожный номер или название — мы мгновенно найдём товар среди 50 000+ SKU от 400+ производителей.',
           cta: 'Начать поиск',
           microCopy: 'Напр.: 07P3203, 10446232, Cobas Глюкоза',
         },
@@ -1477,7 +1477,7 @@ const translations: Record<Language, Translations> = {
         viewTerms: 'Посмотреть условия',
         stats: {
           medicalProducts: {
-            value: '75,000+',
+            value: '50,000+',
             label: 'Медицинских товаров',
             description: 'Полный каталог',
           },
@@ -1881,7 +1881,7 @@ const translations: Record<Language, Translations> = {
       heroBadge: 'Текст · Фото · Скриншот · Excel · CSV',
       heroEyebrow: 'Для отделов закупок и дистрибьюторов',
       heroHeadline: 'Пришлите список в любом виде — получите КП в один клик',
-      heroTagline: 'Вставьте 5 или 500 каталожных номеров, перетащите фото, скриншот или файл Excel/CSV. Сопоставим каждую позицию с 75 000+ SKU и сразу покажем цены — то, чего нет в каталоге, посчитаем за один рабочий день.',
+      heroTagline: 'Вставьте 5 или 500 каталожных номеров, перетащите фото, скриншот или файл Excel/CSV. Сопоставим каждую позицию с 50 000+ SKU и сразу покажем цены — то, чего нет в каталоге, посчитаем за один рабочий день.',
       steps: {
         step1Title: 'Пришлите список в любом виде',
         step1Desc: 'Вставьте текст, перетащите скриншот или файл Excel/CSV, сфотографируйте бумажный список или счёт. Табы, запятые, пробелы — подойдёт всё.',
