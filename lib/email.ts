@@ -1028,6 +1028,67 @@ ${message ? `Message:\n${message}\n` : ''}
   return { success: true }
 }
 
+interface ExhibitionVisitorEmailOptions {
+  to: string
+  name: string
+  email: string
+  event: string
+  stand: string
+  page: string
+}
+
+/** A visitor says they will attend an exhibition and wants an invitation / a meeting at our stand. */
+export async function sendExhibitionVisitorEmail({ to, name, email, event, stand, page }: ExhibitionVisitorEmailOptions) {
+  const transporter = createTransporter()
+  const site = (() => {
+    try {
+      return new URL(page).hostname
+    } catch {
+      return 'unknown site'
+    }
+  })()
+
+  const text = [
+    `${event} — visitor request (stand ${stand})`,
+    '',
+    `Name: ${name}`,
+    `Email: ${email}`,
+    `Site: ${site}`,
+    `Page: ${page}`,
+    'Consent to personal data processing: given',
+    '',
+    'Reply to this email to send the invitation.',
+  ].join('\n')
+
+  await transporter.sendMail({
+    from: `${process.env.EMAIL_FROM_NAME || 'Adoris Invest Group'} <${process.env.EMAIL_FROM}>`,
+    to,
+    replyTo: email,
+    subject: `${event}: ${name} will visit — send invitation (${site})`,
+    text,
+    html: `
+      <!DOCTYPE html>
+      <html><body style="font-family: Arial, sans-serif; color: #222;">
+        <h2 style="margin:0 0 12px;">${escapeHtml(event)} — visitor request</h2>
+        <p style="margin:0 0 12px;">Stand ${escapeHtml(stand)}</p>
+        <p><strong>Name:</strong> ${escapeHtml(name)}<br/>
+           <strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a><br/>
+           <strong>Site:</strong> ${escapeHtml(site)}<br/>
+           <strong>Page:</strong> ${escapeHtml(page)}</p>
+        <p style="color:#555;">Consent to personal data processing: given.</p>
+        <hr/>
+        <p style="color:#666;font-size:12px;">Reply to this email to send the invitation.</p>
+      </body></html>
+    `,
+    headers: {
+      'Message-ID': `<whx-visitor-${Date.now()}@adorisgroup.com>`,
+      'X-Mailer': 'Next.js Email System',
+    },
+  })
+
+  return { success: true }
+}
+
 interface CartQuoteEmailOptions {
   to: string
   customerEmail: string
