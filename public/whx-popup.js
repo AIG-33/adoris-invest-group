@@ -5,7 +5,8 @@
     data-endpoint: POST URL receiving JSON {name,email,project,visitor_type,viewed,event,stand,page,ts}. Empty = e-mail draft to MAIL_TO.
     Version 2026-12-16.3: "Confirm meeting" always shows a result (loading, booked, slot taken, limit, error) and requests time out after 15 s.
     Version 2026-12-16.4: "3 projects · 1 stand" block (IVD GROUP exhibits with IVD GROUP, iLabU and MedNAIS) on the first screen, the offers screen and next to booking.
-    Version 2026-12-16.5: phones and landscape get a full-screen sheet: fixed header with tabs and close, own scroll, page scroll locked, sticky primary button. */
+    Version 2026-12-16.5: phones and landscape get a full-screen sheet: fixed header with tabs and close, own scroll, page scroll locked, sticky primary button.
+    Version 2026-12-16.6: ?whx=book opens straight on the day and time picker (bypasses suppression and exclusions like ?whx=1); Back on that screen returns to the first screen. */
 (function(){
   if(Date.now()>Date.parse("2027-01-29T00:00:00+04:00"))return;
   var SCR=document.currentScript||{getAttribute:function(){return null}};
@@ -65,7 +66,7 @@
   var cur=SCR.getAttribute("data-project")||(/ilabu/.test(host0)?"ilabu":/mednais/.test(host0)?"mednais":"ivd");
   if(!P[cur])cur="ivd";
   var home=cur, ty=null, step="home", KEY="whx2027_popup_unified";
-  var forced=/[?&]whx=1/.test(location.search);
+  var WQ=(location.search.match(/[?&]whx=([^&#]*)/)||[])[1],deep=WQ==="book",forced=WQ==="1"||deep;
   if(!forced&&(/^\/(admin|api|checkout|order_success|scan-tube)(\/|$)/.test(location.pathname)||/[?&]utm_source=expo(&|$)/.test(location.search)))return;
   function st(op,v){try{return op==="g"?localStorage.getItem(KEY):localStorage.setItem(KEY,v)}catch(e){return null}}
   if(!forced){var t0=+st("g");if(t0&&Date.now()-t0<SETTINGS.HIDE_DAYS*864e5)return;}
@@ -144,7 +145,7 @@
   function bookView(){var ds=daysOf(),h="",sl="";
     ds.forEach(function(d){h+='<button class="dc" data-a="day" data-d="'+d.k+'" aria-pressed="'+(d.k===BK.day)+'"'+(d.free?"":" disabled")+'><b>'+esc(dlab(d.t))+'</b><span>'+(d.free?d.free+" free":"full")+'</span></button>'});
     BK.slots.forEach(function(x){if(dkey(x.t)!==BK.day)return;sl+=x.free?'<button class="sl" data-a="slot" data-t="'+esc(x.t)+'">'+tlab(x.t)+'</button>':'<span class="sl sx">'+tlab(x.t)+'</span>'});
-    return '<span class="badge">'+esc(SETTINGS.EVENT)+' · Stand '+esc(SETTINGS.STAND)+'</span><h3 style="font-family:Poppins,sans-serif;font-size:26px;line-height:1.15">Book a meeting</h3><p class="note">30 minutes at our stand with all three projects: IVD GROUP, iLabU and MedNAIS. Pick a day and a time. Dubai time (GST).</p><div class="bkd">'+h+'</div><div class="bks">'+sl+'</div><button class="later" data-a="req">Cannot find a time? Leave your details</button>'}
+    return '<button class="back" data-a="back">← Back</button><span class="badge">'+esc(SETTINGS.EVENT)+' · Stand '+esc(SETTINGS.STAND)+'</span><h3 style="font-family:Poppins,sans-serif;font-size:26px;line-height:1.15">Book a meeting</h3><p class="note">30 minutes at our stand with all three projects: IVD GROUP, iLabU and MedNAIS. Pick a day and a time. Dubai time (GST).</p><div class="bkd">'+h+'</div><div class="bks">'+sl+'</div><button class="later" data-a="req">Cannot find a time? Leave your details</button>'}
   function bformView(){return '<button class="back" data-a="bkback">← Other times</button><span class="badge">'+esc(SETTINGS.EVENT)+'</span><div class="pick">'+esc(dlab(BK.pick))+' · '+tlab(BK.pick)+' · Stand '+esc(SETTINGS.STAND)+'</div><form novalidate><div class="row2"><label>First name<input name="first_name" autocomplete="given-name" required></label><label>Last name<input name="last_name" autocomplete="family-name" required></label></div><label>Email<input name="email" type="email" autocomplete="email" required></label><label><span>Company <span class="opt">(optional)</span></span><input name="company" autocomplete="organization"></label><input class="hp" name="hp_x7" type="text" tabindex="-1" autocomplete="nope" aria-hidden="true"><label class="cb"><input name="consent" type="checkbox" required><span>I agree to the processing of my personal data (name, email, company) to arrange this meeting and send the invitation, including transfer outside my country.</span></label><div class="err" role="alert"></div><div class="ctaw"><button class="btn" type="submit">Confirm meeting</button></div></form>'}
   function bsubmit(f){var fn=f.elements.first_name.value.trim(),ln=f.elements.last_name.value.trim(),m=f.elements.email.value.trim(),er=R.querySelector(".err"),b=f.querySelector(".btn");
     function show(html,el){er.innerHTML=html;if(el)el.focus();if(er.scrollIntoView)er.scrollIntoView({block:"nearest"})}
@@ -184,7 +185,7 @@
     if(a==="bkslots"){openBook()}});
   ov.addEventListener("mousedown",function(e){if(e.target===ov)close()});
   document.addEventListener("keydown",key);
-  renderL();renderR();
+  renderL();renderR();if(deep&&SETTINGS.BOOKING&&SETTINGS.BOOKING!=="off")openBook();
   function show(){prev=document.activeElement;document.body.appendChild(host);if(MQ.matches)lock(true);requestAnimationFrame(function(){ov.classList.add("on")})}
   setTimeout(show,forced?300:SETTINGS.DELAY_MS);
 })();
