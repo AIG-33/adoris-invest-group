@@ -1035,10 +1035,12 @@ interface ExhibitionVisitorEmailOptions {
   event: string
   stand: string
   page: string
+  visitorType?: string
+  viewed?: string
 }
 
 /** A visitor says they will attend an exhibition and wants an invitation / a meeting at our stand. */
-export async function sendExhibitionVisitorEmail({ to, name, email, event, stand, page }: ExhibitionVisitorEmailOptions) {
+export async function sendExhibitionVisitorEmail({ to, name, email, event, stand, page, visitorType, viewed }: ExhibitionVisitorEmailOptions) {
   const transporter = createTransporter()
   const site = (() => {
     try {
@@ -1055,6 +1057,8 @@ export async function sendExhibitionVisitorEmail({ to, name, email, event, stand
     `Email: ${email}`,
     `Site: ${site}`,
     `Page: ${page}`,
+    ...(visitorType ? [`Visitor type: ${visitorType}`] : []),
+    ...(viewed ? [`Last project tab viewed: ${viewed}`] : []),
     'Consent to personal data processing: given',
     '',
     'Reply to this email to send the invitation.',

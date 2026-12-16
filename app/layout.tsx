@@ -164,7 +164,7 @@ export default async function RootLayout({
         )}
         <Providers>{children}</Providers>
         {company?.domain && WHX_POPUP_DOMAINS.has(company.domain) && (
-          <Script src="/whx-popup-ivd.js" strategy="afterInteractive" />
+          <Script src="/whx-popup.js" strategy="afterInteractive" data-project="ivd" data-endpoint="/api/whx-invite" />
         )}
       </body>
     </html>

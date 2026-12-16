@@ -55,6 +55,8 @@ export async function POST(request: Request) {
     const name = text(body?.name, 120)
     const email = text(body?.email, 200)
     const page = text(body?.page, 500)
+    const visitorType = text(body?.visitor_type, 80)
+    const viewed = text(body?.viewed, 80)
     if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       return NextResponse.json({ error: 'Invalid name or email' }, { status: 400, headers })
     }
@@ -62,7 +64,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Consent required' }, { status: 400, headers })
     }
 
-    await sendExhibitionVisitorEmail({ to: RECIPIENT, name, email, event: EVENT, stand: STAND, page })
+    await sendExhibitionVisitorEmail({ to: RECIPIENT, name, email, event: EVENT, stand: STAND, page, visitorType, viewed })
     return NextResponse.json({ success: true }, { headers })
   } catch (error) {
     console.error('[whx-invite]', error)
