@@ -4,10 +4,12 @@
     data-project: ivd | ilabu | mednais  (tab opened first; default: guessed from the domain)
     data-endpoint: POST URL receiving JSON {name,email,project,visitor_type,viewed,event,stand,page,ts}. Empty = e-mail draft to MAIL_TO. */
 (function(){
+  if(Date.now()>Date.parse("2027-01-29T00:00:00+04:00"))return;
   var SCR=document.currentScript||{getAttribute:function(){return null}};
   var SETTINGS={
     ENDPOINT:SCR.getAttribute("data-endpoint")||"",
     MAIL_TO:"info@ivdgroup.eu",
+    BOOKING:(SCR.getAttribute("data-booking")||"https://suppliers.adorisgroup.com/api/public/whx"),
     DELAY_MS:2500, HIDE_DAYS:7,
     EVENT:"WHX Dubai 2027", EVENT_SUB:"World Health Expo", DATES:"25–28 January 2027",
     STAND_COMPANY:"IVD GROUP", STAND:"S1.J77"
@@ -61,7 +63,7 @@
   if(!P[cur])cur="ivd";
   var home=cur, ty=null, step="home", KEY="whx2027_popup_unified";
   var forced=/[?&]whx=1/.test(location.search);
-  if(!forced&&(/^\/(admin|checkout|order_success|scan-tube)(\/|$)/.test(location.pathname)||/[?&]utm_source=expo(&|$)/.test(location.search)))return;
+  if(!forced&&(/^\/(admin|api|checkout|order_success|scan-tube)(\/|$)/.test(location.pathname)||/[?&]utm_source=expo(&|$)/.test(location.search)))return;
   function st(op,v){try{return op==="g"?localStorage.getItem(KEY):localStorage.setItem(KEY,v)}catch(e){return null}}
   if(!forced){var t0=+st("g");if(t0&&Date.now()-t0<SETTINGS.HIDE_DAYS*864e5)return;}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -88,7 +90,7 @@
   '.later{align-self:center;background:none;border:0;cursor:pointer;font:500 14px "DM Sans",system-ui,sans-serif;color:#5a6a72;text-decoration:underline}'+
   '.x{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);color:#0B1B22;font-size:22px;line-height:1}.x:hover{background:#eef1f3}'+
   'form{display:flex;flex-direction:column;gap:12px}label{font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:6px}input{font:500 17px "DM Sans",system-ui,sans-serif;padding:14px 16px;border-radius:12px;border:1.5px solid #c5ced3;color:#0B1B22;background:#fff;width:100%}'+
-  '.note{font-size:13px;line-height:1.45;color:#5a6a72}.err{font-size:13px;font-weight:700;color:#b3261e;min-height:16px}.hp{position:absolute;left:-9999px;opacity:0}'+
+  '.note{font-size:13px;line-height:1.45;color:#5a6a72}.err{font-size:13px;font-weight:700;color:#b3261e;min-height:16px}.hp{position:absolute;left:-9999px;opacity:0}.bkd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.dc{font:inherit;cursor:pointer;border:2px solid #d5dde1;background:#fff;color:#12303a;border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}.dc b{font-size:14px}.dc span{font-size:12px;color:#5a6a72}.dc[aria-pressed=true]{border-color:var(--btn);background:var(--btn);color:var(--btnfg)}.dc[aria-pressed=true] span{color:inherit}.dc:disabled{opacity:.45;cursor:default}.bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-bottom:10px}.sl{font:inherit;font-weight:700;font-size:14px;cursor:pointer;text-align:center;border:2px solid var(--btn);background:#fff;color:#12303a;border-radius:10px;padding:9px 0}.sl:hover,.sl:focus-visible{background:var(--btn);color:var(--btnfg)}.sl.sx{border-color:#e1e6e9;color:#a3afb5;text-decoration:line-through;cursor:default;background:#f6f8f9}.pick{font-weight:800;font-size:17px;margin:10px 0;padding:10px 12px;border-radius:10px;background:#eef3f5;color:#12303a}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opt{font-weight:400;color:#6b7b83;display:inline}.cb{flex-direction:row;align-items:flex-start;gap:10px;font-size:13px;font-weight:500;line-height:1.45;color:#44545c;cursor:pointer}.cb input{width:18px;height:18px;margin-top:1px;flex:none;padding:0;accent-color:var(--btn)}'+
   '.ok{display:flex;flex-direction:column;gap:12px}.ok h3{font-family:Poppins,sans-serif;font-size:28px;line-height:1.15;color:var(--c1)}.ok p{font-size:17px;line-height:1.5}'+
   '@media(max-width:720px){.card{grid-template-columns:1fr}.l{min-height:0;padding:16px 18px 16px;gap:10px}.tabs{padding-right:48px}.tab{padding:7px 12px;font-size:12.5px}.sub,.hero,.stt,.lk{display:none}.r{padding:20px 18px}.logo{height:34px}.logo.pl{height:42px}.x{top:10px;right:10px}}'+
   '@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}';
@@ -100,10 +102,10 @@
     return '<div class="tabs" role="group" aria-label="Projects">'+tabs+'</div><div class="fade" style="display:flex;flex-direction:column;gap:14px;flex:1"><img class="logo'+(cur==="mednais"?" pl":"")+'" src="'+p.logo+'" alt="'+esc(p.name)+'"><div class="k">'+esc(p.kicker)+'</div><h2>'+p.head+'</h2><p class="sub">'+esc(p.sub)+'</p>'+p.vis+'<div class="lk">More: <a href="https://'+p.site+'" target="_blank" rel="noopener">'+p.site+'</a></div></div>'}
   function setTheme(){var p=P[cur],s=card.style;s.setProperty("--c1",p.c1);s.setProperty("--c2",p.c2);s.setProperty("--acc",p.acc);s.setProperty("--btn",p.btn);s.setProperty("--btnfg",p.btnfg)}
   function homeView(){var h="";TYPES.forEach(function(t,i){h+='<button class="chip'+(i===TYPES.length-1?" wide":"")+'" data-a="type" data-i="'+i+'">'+esc(t.label)+'</button>'});
-    return '<span class="badge">We are exhibiting at</span><div class="ev">'+esc(SETTINGS.EVENT)+'<small>'+esc(SETTINGS.EVENT_SUB)+' · '+esc(SETTINGS.DATES)+'</small></div><div class="stand"><div><span>Find us at</span><br><b>Stand '+esc(SETTINGS.STAND)+'</b></div><div class="co">'+esc(SETTINGS.STAND_COMPANY)+'</div></div><div class="who">Who are you? Tap to see how all three projects help you</div><div class="chips">'+h+'</div><button class="later" data-a="close">Maybe later</button>'}
+    return '<span class="badge">We are exhibiting at</span><div class="ev">'+esc(SETTINGS.EVENT)+'<small>'+esc(SETTINGS.EVENT_SUB)+' · '+esc(SETTINGS.DATES)+'</small></div><div class="stand"><div><span>Find us at</span><br><b>Stand '+esc(SETTINGS.STAND)+'</b></div><div class="co">'+esc(SETTINGS.STAND_COMPANY)+'</div></div><div class="who">Who are you? Tap to see how all three projects help you</div><div class="chips">'+h+'</div><button class="later" data-a="open" style="font-weight:800">Or book a meeting now</button><button class="later" data-a="close">Maybe later</button>'}
   function typeView(){var t=TYPES[ty],rows="";t.rows.forEach(function(r){var c=PCOL[r[0]];rows+='<div class="row'+(PKEY[r[0]]===cur?" hl":"")+'"><button class="pt" data-a="proj" data-k="'+PKEY[r[0]]+'" style="background:'+c[0]+';color:'+c[1]+'" title="Show '+esc(r[0])+'">'+esc(r[0])+'</button><span>'+esc(r[1])+'</span></div>'});
     return '<button class="back" data-a="back">← Not you? Choose another</button><span class="badge">'+esc(t.label)+'</span><div class="th">'+esc(t.head)+'</div><div class="rows">'+rows+'</div><div class="mini">'+esc(SETTINGS.EVENT)+' · <b>Stand '+esc(SETTINGS.STAND)+'</b> · '+esc(SETTINGS.STAND_COMPANY)+'</div><button class="btn" data-a="open">Book a meeting at the stand</button>'}
-  function formView(){return '<span class="badge">'+esc(SETTINGS.EVENT)+' · Stand '+esc(SETTINGS.STAND)+'</span><h3 style="font-family:Poppins,sans-serif;font-size:26px;line-height:1.15">Book a meeting</h3>'+(ty!==null?'<div class="mini">You are: <b>'+esc(TYPES[ty].label)+'</b></div>':'')+'<p class="note" style="font-size:15px">Leave your details. We will contact you to agree a time that suits you.</p><form novalidate><label>Your name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="err" role="alert"></div><button class="btn" type="submit">Request a meeting</button><p class="note">We use your details only to arrange this meeting.</p></form>'}
+  function formView(){return '<span class="badge">'+esc(SETTINGS.EVENT)+' · Stand '+esc(SETTINGS.STAND)+'</span><h3 style="font-family:Poppins,sans-serif;font-size:26px;line-height:1.15">Book a meeting</h3>'+(ty!==null?'<div class="mini">You are: <b>'+esc(TYPES[ty].label)+'</b></div>':'')+'<p class="note" style="font-size:15px">Leave your details. We will contact you to agree a time that suits you.</p><form novalidate><label>Your name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="cb"><input name="consent" type="checkbox" required><span>I agree to the processing of my personal data (name and email) to arrange this meeting and send the invitation, including transfer outside my country.</span></label><div class="err" role="alert"></div><button class="btn" type="submit">Request a meeting</button><p class="note">We use your details only to arrange this meeting.</p></form>'}
   function renderL(){L.innerHTML=leftView();setTheme()}
   function renderR(){R.innerHTML=step==="home"?homeView():typeView()}
   function close(){ov.classList.remove("on");st("s",Date.now());setTimeout(function(){host.remove();document.removeEventListener("keydown",key);if(prev&&prev.focus)prev.focus()},350)}
@@ -111,19 +113,53 @@
   function send(d,done,fail){
     if(!SETTINGS.ENDPOINT){location.href="mailto:"+SETTINGS.MAIL_TO+"?subject="+encodeURIComponent("Meeting request: "+SETTINGS.EVENT)+"&body="+encodeURIComponent("Name: "+d.name+"\nEmail: "+d.email+"\nVisitor type: "+d.visitor_type+"\nProject viewed: "+d.viewed+"\nPage: "+d.page);done(true);return}
     fetch(SETTINGS.ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(d)}).then(function(x){x.ok?done(false):fail()}).catch(fail)}
+  function openSimple(){step="form";R.innerHTML=formView();var f=R.querySelector("form");f.elements.name.focus();f.addEventListener("submit",function(ev){ev.preventDefault();submit(f)})}
+  var BK={slots:null,day:null,pick:null};
+  var DF=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dubai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short",hourCycle:"h23"});
+  function dp(iso){var o={};DF.formatToParts(new Date(iso)).forEach(function(x){o[x.type]=x.value});return o}
+  function dkey(iso){var o=dp(iso);return o.year+"-"+o.month+"-"+o.day}
+  function tlab(iso){var o=dp(iso);return o.hour+":"+o.minute}
+  function dlab(iso){var o=dp(iso);return o.weekday+" "+(+o.day)+" Jan"}
+  function loadSlots(ok,fail){var c=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(c)c.abort();fail()},7000);
+    fetch(SETTINGS.BOOKING+"?_="+Date.now(),{cache:"no-store",headers:{Accept:"application/json"},signal:c?c.signal:undefined}).then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(j){clearTimeout(tm);if(!j||!j.slots||!j.slots.length)throw 0;ok(j.slots)}).catch(function(){clearTimeout(tm);fail()})}
+  function openBook(){step="loading";R.innerHTML='<span class="badge">'+esc(SETTINGS.EVENT)+' · Stand '+esc(SETTINGS.STAND)+'</span><h3 style="font-family:Poppins,sans-serif;font-size:26px;line-height:1.15">Book a meeting</h3><p class="note" style="font-size:15px">Loading free times…</p>';
+    loadSlots(function(sl){BK.slots=sl;var ds=daysOf();var fr=ds.filter(function(d){return d.free>0})[0];BK.day=BK.day&&ds.some(function(d){return d.k===BK.day&&d.free>0})?BK.day:(fr?fr.k:ds[0].k);BK.pick=null;step="book";R.innerHTML=bookView()},function(){openSimple()})}
+  function daysOf(){var m={},o=[];BK.slots.forEach(function(x){var k=dkey(x.t);if(!m[k]){m[k]={k:k,t:x.t,free:0};o.push(m[k])}if(x.free)m[k].free++});return o}
+  function bookView(){var ds=daysOf(),h="",sl="";
+    ds.forEach(function(d){h+='<button class="dc" data-a="day" data-d="'+d.k+'" aria-pressed="'+(d.k===BK.day)+'"'+(d.free?"":" disabled")+'><b>'+esc(dlab(d.t))+'</b><span>'+(d.free?d.free+" free":"full")+'</span></button>'});
+    BK.slots.forEach(function(x){if(dkey(x.t)!==BK.day)return;sl+=x.free?'<button class="sl" data-a="slot" data-t="'+esc(x.t)+'">'+tlab(x.t)+'</button>':'<span class="sl sx">'+tlab(x.t)+'</span>'});
+    return '<span class="badge">'+esc(SETTINGS.EVENT)+' · Stand '+esc(SETTINGS.STAND)+'</span><h3 style="font-family:Poppins,sans-serif;font-size:26px;line-height:1.15">Book a meeting</h3><p class="note">30 minutes at our stand. Pick a day and a time. Dubai time (GST).</p><div class="bkd">'+h+'</div><div class="bks">'+sl+'</div><button class="later" data-a="req">Cannot find a time? Leave your details</button>'}
+  function bformView(){return '<button class="back" data-a="bkback">← Other times</button><span class="badge">'+esc(SETTINGS.EVENT)+'</span><div class="pick">'+esc(dlab(BK.pick))+' · '+tlab(BK.pick)+' · Stand '+esc(SETTINGS.STAND)+'</div><form novalidate><div class="row2"><label>First name<input name="first_name" autocomplete="given-name" required></label><label>Last name<input name="last_name" autocomplete="family-name" required></label></div><label>Email<input name="email" type="email" autocomplete="email" required></label><label><span>Company <span class="opt">(optional)</span></span><input name="company" autocomplete="organization"></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="cb"><input name="consent" type="checkbox" required><span>I agree to the processing of my personal data (name, email, company) to arrange this meeting and send the invitation, including transfer outside my country.</span></label><div class="err" role="alert"></div><button class="btn" type="submit">Confirm meeting</button></form>'}
+  function bsubmit(f){var fn=f.elements.first_name.value.trim(),ln=f.elements.last_name.value.trim(),m=f.elements.email.value.trim(),er=R.querySelector(".err");
+    if(f.elements.website.value)return;
+    if(fn.length<2){er.textContent="Please enter your first name.";f.elements.first_name.focus();return}
+    if(ln.length<2){er.textContent="Please enter your last name.";f.elements.last_name.focus();return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){er.textContent="Please enter a valid email.";f.elements.email.focus();return}
+    if(!f.elements.consent.checked){er.textContent="Please confirm your consent to the processing of personal data.";f.elements.consent.focus();return}
+    var b=f.querySelector(".btn");b.disabled=true;b.textContent="Booking…";
+    fetch(SETTINGS.BOOKING,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({t:BK.pick,first_name:fn,last_name:ln,email:m,company:f.elements.company.value.trim(),consent:true,website:f.elements.website.value,visitor_type:ty!==null?TYPES[ty].label:"",viewed:P[cur].name,project:P[home].name,page:location.href,locale:(document.documentElement.lang||"").slice(0,2)})}).then(function(x){return x.json().catch(function(){return{}}).then(function(j){return{s:x.status,j:j}})}).then(function(r){
+      if(r.s===200&&r.j&&r.j.ok){st("s",Date.now());step="ok";R.innerHTML='<div class="ok"><span class="badge">'+esc(SETTINGS.EVENT)+'</span><h3>You are booked, '+esc(fn)+'!</h3><p><b>'+esc(dlab(BK.pick))+', '+tlab(BK.pick)+' (Dubai time)</b><br>Stand '+esc(SETTINGS.STAND)+', '+esc(SETTINGS.STAND_COMPANY)+'.</p><p>A confirmation with a calendar invite is on its way to '+esc(m)+'. If it does not arrive, check your spam folder or write to '+esc(SETTINGS.MAIL_TO)+'.</p><button class="btn" data-a="close">Close</button></div>';return}
+      if(r.s===409&&r.j&&r.j.error==="limit"){b.disabled=false;b.textContent="Confirm meeting";er.textContent="This email already has the maximum number of meetings. Write to "+SETTINGS.MAIL_TO+" to change them.";return}
+      if(r.s===409){BK.pick=null;openBook();setTimeout(function(){var n=R.querySelector(".note");if(n)n.textContent="Sorry, that time was just taken. Please pick another."},0);return}
+      throw 0}).catch(function(){b.disabled=false;b.textContent="Confirm meeting";er.textContent="Could not book. Please try again or write to "+SETTINGS.MAIL_TO+"."})}
   function submit(f){var n=f.elements.name.value.trim(),m=f.elements.email.value.trim(),er=R.querySelector(".err");
     if(f.elements.website.value)return;if(n.length<2){er.textContent="Please enter your name.";f.elements.name.focus();return}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){er.textContent="Please enter a valid email.";f.elements.email.focus();return}
-    var b=f.querySelector(".btn");b.disabled=true;b.textContent="Sending…";
-    send({name:n,email:m,project:P[home].name,viewed:P[cur].name,visitor_type:ty!==null?TYPES[ty].label:"",event:SETTINGS.EVENT,stand:SETTINGS.STAND,page:location.href,ts:new Date().toISOString()},function(mail){
+    if(!f.elements.consent.checked){er.textContent="Please confirm your consent to the processing of personal data.";f.elements.consent.focus();return}var b=f.querySelector(".btn");b.disabled=true;b.textContent="Sending…";
+    send({name:n,email:m,consent:true,locale:(document.documentElement.lang||"").slice(0,2),project:P[home].name,viewed:P[cur].name,visitor_type:ty!==null?TYPES[ty].label:"",event:SETTINGS.EVENT,stand:SETTINGS.STAND,page:location.href,ts:new Date().toISOString()},function(mail){
       st("s",Date.now());step="ok";R.innerHTML='<div class="ok"><span class="badge">'+esc(SETTINGS.EVENT)+'</span><h3>Thank you, '+esc(n)+'!</h3><p>'+(mail?'Your email app has opened with the request. Press Send to complete it. ':'')+'We will contact you at '+esc(m)+' to agree a time for a meeting at Stand '+esc(SETTINGS.STAND)+'.</p><button class="btn" data-a="close">Close</button></div>'},
       function(){b.disabled=false;b.textContent="Request a meeting";er.textContent="Could not send. Please try again or write to "+SETTINGS.MAIL_TO+"."})}
-  root.addEventListener("click",function(e){var a=e.target.getAttribute&&e.target.getAttribute("data-a");if(!a)return;
+  root.addEventListener("click",function(e){var el=e.target.closest?e.target.closest("[data-a]"):null;if(!el)return;var a=el.getAttribute("data-a");
     if(a==="close")close();
-    if(a==="proj"){var k=e.target.getAttribute("data-k");if(k&&k!==cur){cur=k;renderL();if(step==="home"||step==="type")renderR()}}
-    if(a==="type"){ty=+e.target.getAttribute("data-i");step="type";renderR();var bb=R.querySelector(".btn");if(bb)bb.focus()}
+    if(a==="proj"){var k=el.getAttribute("data-k");if(k&&k!==cur){cur=k;renderL();if(step==="home"||step==="type")renderR()}}
+    if(a==="type"){ty=+el.getAttribute("data-i");step="type";renderR();var bb=R.querySelector(".btn");if(bb)bb.focus()}
     if(a==="back"){ty=null;step="home";renderR()}
-    if(a==="open"){step="form";R.innerHTML=formView();var f=R.querySelector("form");f.elements.name.focus();f.addEventListener("submit",function(ev){ev.preventDefault();submit(f)})}});
+    if(a==="open"){if(SETTINGS.BOOKING&&SETTINGS.BOOKING!=="off")openBook();else openSimple()}
+    if(a==="req")openSimple();
+    if(a==="day"){BK.day=el.getAttribute("data-d");BK.pick=null;step="book";R.innerHTML=bookView()}
+    if(a==="slot"){BK.pick=el.getAttribute("data-t");step="bform";R.innerHTML=bformView();var bf=R.querySelector("form");bf.elements.first_name.focus();bf.addEventListener("submit",function(ev){ev.preventDefault();bsubmit(bf)})}
+    if(a==="bkback"){step="book";R.innerHTML=bookView()}
+    if(a==="bkslots"){openBook()}});
   ov.addEventListener("mousedown",function(e){if(e.target===ov)close()});
   document.addEventListener("keydown",key);
   renderL();renderR();
