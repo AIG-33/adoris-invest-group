@@ -97,13 +97,13 @@ const WHX_ANNOUNCEMENT = {
   en: {
     badge: 'WHX 2027',
     headline: "You're invited: WHX Dubai, 25–28 Jan 2027 · Stand S1.J77",
-    sub: 'Meet us at IVD GROUP · Send your list, get a quote in one day',
+    projects: '3 projects · 1 stand',
     cta: 'Book a meeting',
   },
   ru: {
     badge: 'WHX 2027',
     headline: 'Приглашаем на WHX Dubai, 25–28 января 2027 · стенд S1.J77',
-    sub: 'Встречайте нас на стенде IVD GROUP · КП по вашему списку за один день',
+    projects: '3 проекта · 1 стенд',
     cta: 'Записаться на встречу',
   },
 } as const
@@ -231,7 +231,7 @@ export function HeaderClient({ company, translations, language = 'en' }: HeaderC
           attention hook the page has. */}
       {(() => {
         const whx = showsWhx(company?.domain) ? WHX_ANNOUNCEMENT[language] || WHX_ANNOUNCEMENT.en : null
-        const a = whx || ANNOUNCEMENT[language] || ANNOUNCEMENT.en
+        const a = ANNOUNCEMENT[language] || ANNOUNCEMENT.en
         return (
           <div
             className="relative text-white"
@@ -262,14 +262,24 @@ export function HeaderClient({ company, translations, language = 'en' }: HeaderC
                       letterSpacing: '0.12em',
                     }}
                   >
-                    {a.badge}
+                    {(whx || a).badge}
                   </span>
                   <span className="text-[13px] font-semibold leading-tight sm:text-sm">
-                    {a.headline}
+                    {(whx || a).headline}
                   </span>
-                  <span className={`hidden text-[12px] text-white/75 ${language === 'ru' ? '2xl:inline' : 'lg:inline'}`}>
-                    · {a.sub}
-                  </span>
+                  {whx ? (
+                    <span
+                      className={`hidden flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-0.5 text-[12px] font-bold shadow-md ${language === 'ru' ? 'xl:inline-flex' : 'lg:inline-flex'}`}
+                      style={{ background: '#F6CE32', color: '#0B1B22' }}
+                    >
+                      {whx.projects}
+                      <span className="font-semibold opacity-80">IVD GROUP · iLabU · MedNAIS</span>
+                    </span>
+                  ) : (
+                    <span className={`hidden text-[12px] text-white/75 ${language === 'ru' ? '2xl:inline' : 'lg:inline'}`}>
+                      · {a.sub}
+                    </span>
+                  )}
                 </div>
 
                 {/* Right side — CTA + optional contact */}
