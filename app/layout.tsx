@@ -13,9 +13,7 @@ import { normalizeLogoUrl } from '@/lib/logo-url'
 import { getBaseUrl } from '@/lib/get-base-url'
 import { isVienaShop } from '@/lib/tenant'
 import { VienaCookieConsent } from '@/components/viena-consent'
-
-/** WHX Dubai 2027 invitation popup (IVD GROUP stand); the script switches itself off after the show. */
-const WHX_POPUP_DOMAINS = new Set(['adorisgroup.com', 'ivdgroup.eu', 'shop.samplify.org', 'ivd.by'])
+import { showsWhx } from '@/lib/whx'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
@@ -163,7 +161,7 @@ export default async function RootLayout({
           <AnalyticsHead company={company} />
         )}
         <Providers>{children}</Providers>
-        {company?.domain && WHX_POPUP_DOMAINS.has(company.domain) && (
+        {showsWhx(company?.domain) && (
           <Script src="/whx-popup.js" strategy="afterInteractive" data-project="ivd" data-endpoint="/api/whx-invite" />
         )}
       </body>

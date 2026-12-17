@@ -10,6 +10,7 @@ import type { CompanyConfig } from '@/lib/company-types'
 import { getProductUrl } from '@/lib/product-url'
 import { portalUrl } from '@/lib/supplier-portal'
 import { ExternalLink as PortalLink } from '@/components/external-link'
+import { showsWhx } from '@/lib/whx'
 
 // Normalize logo URL to ensure it starts with a slash
 function normalizeLogoUrl(logo: string | null | undefined): string {
@@ -89,6 +90,21 @@ const ANNOUNCEMENT = {
     badge: 'НОВОЕ',
     headline: 'Бесплатное сравнение с прайсом конкурента к каждой смете',
     sub: 'Расчёт за 1 рабочий день · Отгрузка из Вильнюса по миру · ISO 9001 + CE',
+  },
+} as const
+
+const WHX_ANNOUNCEMENT = {
+  en: {
+    badge: 'WHX 2027',
+    headline: "You're invited: WHX Dubai, 25–28 Jan 2027 · Stand S1.J77",
+    sub: 'Meet us at IVD GROUP · Send your list, get a quote in one day',
+    cta: 'Book a meeting',
+  },
+  ru: {
+    badge: 'WHX 2027',
+    headline: 'Приглашаем на WHX Dubai, 25–28 января 2027 · стенд S1.J77',
+    sub: 'Встречайте нас на стенде IVD GROUP · КП по вашему списку за один день',
+    cta: 'Записаться на встречу',
   },
 } as const
 
@@ -214,7 +230,8 @@ export function HeaderClient({ company, translations, language = 'en' }: HeaderC
           Visible on all screens because it's the strongest above-the-fold
           attention hook the page has. */}
       {(() => {
-        const a = ANNOUNCEMENT[language] || ANNOUNCEMENT.en
+        const whx = showsWhx(company?.domain) ? WHX_ANNOUNCEMENT[language] || WHX_ANNOUNCEMENT.en : null
+        const a = whx || ANNOUNCEMENT[language] || ANNOUNCEMENT.en
         return (
           <div
             className="relative text-white"
@@ -257,7 +274,7 @@ export function HeaderClient({ company, translations, language = 'en' }: HeaderC
 
                 {/* Right side — CTA + optional contact */}
                 <div className="flex items-center gap-3 sm:gap-4">
-                  {companyEmail && (
+                  {!whx && companyEmail && (
                     <a
                       href={`mailto:${companyEmail}`}
                       className="hidden items-center gap-1.5 text-[12px] text-white/85 transition-colors hover:text-white xl:inline-flex"
@@ -266,7 +283,7 @@ export function HeaderClient({ company, translations, language = 'en' }: HeaderC
                       <span className="font-mono-brand">{companyEmail}</span>
                     </a>
                   )}
-                  {companyPhone && (
+                  {!whx && companyPhone && (
                     <a
                       href={`tel:${companyPhone.replace(/[^+\d]/g, '')}`}
                       className="hidden items-center gap-1.5 text-[12px] text-white/85 transition-colors hover:text-white xl:inline-flex"
@@ -275,19 +292,33 @@ export function HeaderClient({ company, translations, language = 'en' }: HeaderC
                       <span className="font-mono-brand">{companyPhone}</span>
                     </a>
                   )}
-                  <Link
-                    href="/bulk-order#bulk-form"
-                    className="group inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 py-1 text-[12px] font-semibold shadow-sm transition-all hover:shadow-md"
-                    style={{ color: 'var(--brand-1)' }}
-                  >
-                    {translations.bulkOrder}
-                    <span
-                      aria-hidden
-                      className="transition-transform group-hover:translate-x-0.5"
+                  {whx ? (
+                    // Full page load on purpose: whx-popup.js reads ?whx=book only when it starts.
+                    <a
+                      href="?whx=book"
+                      className="group inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 py-1 text-[12px] font-semibold shadow-sm transition-all hover:shadow-md"
+                      style={{ color: 'var(--brand-1)' }}
                     >
-                      →
-                    </span>
-                  </Link>
+                      {whx.cta}
+                      <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                        →
+                      </span>
+                    </a>
+                  ) : (
+                    <Link
+                      href="/bulk-order#bulk-form"
+                      className="group inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 py-1 text-[12px] font-semibold shadow-sm transition-all hover:shadow-md"
+                      style={{ color: 'var(--brand-1)' }}
+                    >
+                      {translations.bulkOrder}
+                      <span
+                        aria-hidden
+                        className="transition-transform group-hover:translate-x-0.5"
+                      >
+                        →
+                      </span>
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
